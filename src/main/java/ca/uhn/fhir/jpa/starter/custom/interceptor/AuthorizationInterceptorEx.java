@@ -703,12 +703,12 @@ public class AuthorizationInterceptorEx extends AuthorizationInterceptor {
 					///////////////////////////////////////////////////////////////
 
 					// Does parameter in URL contain _include, then allow all read
+
 					boolean bIncludePresent = false;
 
 					Map<String, String[]> urlParameters = requestDetails.getParameters();
 					for (Map.Entry<String, String[]> entry : urlParameters.entrySet()) {
 						String key = entry.getKey(); // Get the parameter name
-						//String[] values = entry.getValue(); // Get the parameter values
 
 						if (key.equals(CommonHelper.URL_PARAMETER_INCLUDE)) {
 							bIncludePresent = true;
@@ -717,11 +717,23 @@ public class AuthorizationInterceptorEx extends AuthorizationInterceptor {
 					}
 
 					if(bIncludePresent) {
-						ruleList = new RuleBuilder()
-							.allow().read().allResources().withAnyId().andThen()
-							//.allow().read().resourcesOfType("Medication").withAnyId().andThen()
-							//.allow().read().resourcesOfType(CommonHelper.RESOURCE_Provenance).withAnyId().andThen()
-							.build();
+						boolean IsPatientFacing = false;
+						List<String> ScopesFromToken = TokenHelper.getScopesListByScopeString(tokendets.scope);
+
+						for (String scope : ScopesFromToken) {
+							if (scope.toLowerCase().trim().startsWith("patient/")) {
+								IsPatientFacing = true;
+								break;
+							}
+						}
+
+						if (!IsPatientFacing) {
+							ruleList = new RuleBuilder()
+								.allow().read().allResources().withAnyId().andThen()
+								//.allow().read().resourcesOfType("Medication").withAnyId().andThen()
+								//.allow().read().resourcesOfType(CommonHelper.RESOURCE_Provenance).withAnyId().andThen()
+								.build();
+						}
 					}
 					// Does parameter in URL contain _include, then allow all read
 				}
